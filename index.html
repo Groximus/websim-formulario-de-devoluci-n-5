@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Formulario de devolución</title>
+
+<style>
+        .formulario-form-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .formulario-form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        /* Scope the H1 styling */
+        .formulario-h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            font-weight: 600;
+        }
+
+        .formulario-step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .formulario-step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .formulario-step.formulario-active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .formulario-step.formulario-completed {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .formulario-step::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 100%;
+            width: 20px;
+            height: 2px;
+            background: #e0e0e0;
+            transform: translateY(-50%);
+        }
+
+        .formulario-step:last-child::after {
+            display: none;
+        }
+
+        .formulario-form-step {
+            display: none;
+            animation: formulario-fadeIn 0.5s ease-in-out;
+        }
+
+        .formulario-form-step.formulario-active {
+            display: block;
+        }
+
+        @keyframes formulario-fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .formulario-form-group {
+            margin-bottom: 25px;
+        }
+
+        /* Scope all labels */
+        .formulario-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Scope text inputs and selects */
+        .formulario-input,
+        .formulario-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .formulario-input:focus,
+        .formulario-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .formulario-product-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .formulario-product-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .formulario-product-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .formulario-product-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .formulario-product-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .formulario-product-details {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .formulario-product-options {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .formulario-product-options.formulario-show {
+            display: block;
+            animation: formulario-slideDown 0.3s ease;
+        }
+
+        @keyframes formulario-slideDown {
+            from { opacity: 0; max-height: 0; }
+            to { opacity: 1; max-height: 200px; }
+        }
+
+        .formulario-option-group {
+            margin-bottom: 15px;
+        }
+
+        .formulario-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .formulario-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .formulario-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .formulario-btn-secondary {
+            background: #6c757d;
+            margin-right: 10px;
+            width: auto;
+        }
+
+        .formulario-button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .formulario-thank-you {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .formulario-thank-you h2 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .formulario-thank-you p {
+            color: #666;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .formulario-success-icon {
+            font-size: 4em;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .formulario-form-container {
+                padding: 30px 20px;
+            }
+            
+            .formulario-h1 {
+                font-size: 1.8em;
+            }
+            
+            .formulario-step {
+                width: 35px;
+                height: 35px;
+                margin: 0 5px;
+            }
+        }
+    </style>
+</head>
+<body class="formulario-body">
+    <div class="formulario-form-container">
+        <h1 class="formulario-h1">Formulario de devolución</h1>
+        
+        <div class="formulario-step-indicator">
+            <div class="formulario-step formulario-active" data-step="1">1</div>
+            <div class="formulario-step" data-step="2">2</div>
+            <div class="formulario-step" data-step="3">3</div>
+            <div class="formulario-step" data-step="4">4</div>
+            <div class="formulario-step" data-step="5">✓</div>
+        </div>
+
+        <form id="returnForm">
+            <!-- Step 1: Email and Order Number -->
+            <div class="formulario-form-step formulario-active" data-step="1">
+                <div class="formulario-form-group">
+                    <label class="formulario-label" for="email">Correo electrónico</label>
+                    <input class="formulario-input" type="email" id="email" name="email" required>
+                </div>
+                <div class="formulario-form-group">
+                    <label class="formulario-label" for="orderNumber">Número de pedido</label>
+                    <input class="formulario-input" type="text" id="orderNumber" name="orderNumber" required>
+                </div>
+                <button type="button" class="formulario-btn" onclick="checkStep1()">Siguiente</button>
+            </div>
+
+            <!-- Step 2: Full Name and Phone -->
+            <div class="formulario-form-step" data-step="2">
+                <div class="formulario-form-group">
+                    <label class="formulario-label" for="fullName">Nombre completo</label>
+                    <input class="formulario-input" type="text" id="fullName" name="fullName" required>
+                </div>
+                <div class="formulario-form-group">
+                    <label class="formulario-label" for="phone">Teléfono celular</label>
+                    <input class="formulario-input" type="tel" id="phone" name="phone" required>
+                </div>
+                <div class="formulario-button-group">
+                    <button type="button" class="formulario-btn formulario-btn-secondary" onclick="prevStep()">Anterior</button>
+                    <button type="button" class="formulario-btn" onclick="nextStep()">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Product Selection -->
+            <div class="formulario-form-step" data-step="3">
+                <div class="formulario-form-group">
+                    <label class="formulario-label">Selecciona los productos que deseas devolver:</label>
+                    <div id="productsList"></div>
+                </div>
+                <div class="formulario-button-group">
+                    <button type="button" class="formulario-btn formulario-btn-secondary" onclick="prevStep()">Anterior</button>
+                    <button type="button" class="formulario-btn" id="step3Next" onclick="nextStep()" disabled>Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Product Issues and Refund Options -->
+            <div class="formulario-form-step" data-step="4">
+                <div class="formulario-form-group">
+                    <label class="formulario-label">Especifica el problema y tu preferencia para cada producto:</label>
+                    <div id="selectedProductsOptions"></div>
+                </div>
+                <div class="formulario-button-group">
+                    <button type="button" class="formulario-btn formulario-btn-secondary" onclick="prevStep()">Anterior</button>
+                    <button type="button" class="formulario-btn" onclick="submitForm()">Finalizar</button>
+                </div>
+            </div>
+
+            <!-- Step 5: Thank You -->
+            <div class="formulario-form-step" data-step="5">
+                <div class="formulario-thank-you">
+                    <div class="formulario-success-icon">✓</div>
+                    <h2>¡Gracias por tu solicitud!</h2>
+                    <p>Hemos recibido tu solicitud de devolución. Te contactaremos pronto para coordinar el proceso.</p>
+                    <p>Recibirás un correo de confirmación en breve.</p>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Opciones de problema para cada producto (Paso 4)
+        const issueOptions = [
+            { value: '',                       text: 'Elegir una opción' },
+            { value: 'ya_no_lo_quiero',        text: 'Ya no lo quiero' },
+            { value: 'no_es_como_en_la_foto',  text: 'No es como en la foto' },
+            { value: 'esta_danado',            text: 'Está dañado' },
+            { value: 'tardo_demasiado',        text: 'Tardó demasiado' },
+            { value: 'producto_con_falla',     text: 'El producto tiene una falla' },
+            { value: 'otro',                   text: 'Otro' }
+        ];
+
+        let currentStep = 1;
+        const totalSteps = 5;
+
+        // NUEVAS VARIABLES PARA MAGENTO Y PRODUCTOS
+        let magentoToken;
+        let currentOrderId;
+        let magentoOrderItemsMap = {};
+
+        function updateStepIndicator() {
+            document.querySelectorAll('.formulario-step').forEach((step, index) => {
+                step.classList.remove('formulario-active', 'formulario-completed');
+                
+                if (index + 1 === currentStep) {
+                    step.classList.add('formulario-active');
+                } else if (index + 1 < currentStep) {
+                    step.classList.add('formulario-completed');
+                }
+            });
+        }
+
+        function showStep(step) {
+            document.querySelectorAll('.formulario-form-step').forEach(s => s.classList.remove('formulario-active'));
+            document.querySelector(`.formulario-form-step[data-step="${step}"]`).classList.add('formulario-active');
+            updateStepIndicator();
+        }
+
+        function validateStep(step) {
+            const currentStepElement = document.querySelector(`.formulario-form-step[data-step="${step}"]`);
+            const requiredFields = currentStepElement.querySelectorAll('input[required]');
+            
+            for (let field of requiredFields) {
+                if (!field.value.trim()) {
+                    field.focus();
+                    return false;
+                }
+            }
+
+            if (step === 3) {
+                const checkedProducts = document.querySelectorAll('.formulario-product-checkbox:checked');
+                if (checkedProducts.length === 0) {
+                    alert('Por favor selecciona al menos un producto para devolver.');
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        async function nextStep() {
+            if (!validateStep(currentStep)) return;
+            if (currentStep === 2) {
+                await loadStep3Products();
+            }
+            if (currentStep === 3) {
+                generateStep4Content();
+            }
+            currentStep++;
+            showStep(currentStep);
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        }
+
+        function toggleProductOptions(checkbox) {
+            const productItem = checkbox.closest('.formulario-product-item');
+            let optionsDiv = productItem.querySelector('.formulario-product-options');
+            
+            if (checkbox.checked) {
+                if (!optionsDiv) {
+                    optionsDiv = document.createElement('div');
+                    optionsDiv.className = 'formulario-product-options';
+                    productItem.appendChild(optionsDiv);
+                }
+                optionsDiv.classList.add('formulario-show');
+            } else {
+                if (optionsDiv) {
+                    optionsDiv.classList.remove('formulario-show');
+                }
+            }
+
+            updateStep3Button();
+        }
+
+        function updateStep3Button() {
+            const checkedProducts = document.querySelectorAll('.formulario-product-checkbox:checked');
+            const nextButton = document.getElementById('step3Next');
+            nextButton.disabled = checkedProducts.length === 0;
+        }
+
+        // NUEVA FUNCIÓN: Cargar productos reales desde Magento para el Paso 3
+        async function loadStep3Products() {
+            const productsListDiv = document.getElementById('productsList');
+            productsListDiv.innerHTML = '';
+            try {
+                const searchUrl = `${magentoApiBase}/rest/default/V1/orders/?searchCriteria[filter_groups][0][filters][0][field]=increment_id&searchCriteria[filter_groups][0][filters][0][value]=${currentOrderId}&searchCriteria[filter_groups][0][filters][0][condition_type]=eq`;
+                const orderRes = await fetch(searchUrl, {
+                    headers: { 'Authorization': `Bearer ${magentoToken}` }
+                });
+                const orderData = await orderRes.json();
+                if (!orderData.items || orderData.items.length === 0) {
+                    alert('No se encontraron productos para el pedido.');
+                    return;
+                }
+                const order = orderData.items[0];
+                const items = order.items || [];
+                magentoOrderItemsMap = {};
+                items.forEach(item => {
+                    magentoOrderItemsMap[item.item_id] = item;
+                    const productDiv = document.createElement('div');
+                    productDiv.className = 'formulario-product-item';
+                    
+                    let quantitySelector = '';
+                    if (item.qty_ordered > 1) {
+                        quantitySelector = `
+                            <div class="formulario-form-group" style="margin-top: 15px;">
+                                <label class="formulario-label">¿Cuántas unidades tienen problema?</label>
+                                <select class="formulario-select" id="qty_${item.item_id}" style="width: auto; min-width: 80px;">
+                                    ${Array.from({length: item.qty_ordered}, (_, i) => 
+                                        `<option value="${i + 1}">${i + 1}</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                        `;
+                    }
+                    
+                    productDiv.innerHTML = `
+                        <div class="formulario-product-header">
+                            <input type="checkbox" class="formulario-product-checkbox" id="prod_${item.item_id}" value="${item.item_id}" onchange="toggleProductOptions(this)">
+                            <div class="formulario-product-info">
+                                <h3>${item.name}</h3>
+                                <div class="formulario-product-details">
+                                    <p>SKU: ${item.sku}</p>
+                                    <p>Cantidad: ${item.qty_ordered}</p>
+                                    <p>Total: $${item.row_total}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="formulario-product-options">
+                            ${quantitySelector}
+                        </div>
+                    `;
+                    productsListDiv.appendChild(productDiv);
+                });
+            } catch (err) {
+                alert('Error al cargar los productos. Revisa el log para más detalles.');
+            }
+        }
+
+        function generateStep4Content() {
+            const checkedProducts = document.querySelectorAll('.formulario-product-checkbox:checked');
+            const container = document.getElementById('selectedProductsOptions');
+            container.innerHTML = '';
+
+            checkedProducts.forEach(checkbox => {
+                const productId = checkbox.value;
+                const product = magentoOrderItemsMap[productId];
+                
+                // Get quantity with issue
+                let qtyWithIssue = 1;
+                if (product.qty_ordered > 1) {
+                    const qtySelect = document.getElementById(`qty_${productId}`);
+                    qtyWithIssue = qtySelect ? parseInt(qtySelect.value) : 1;
+                }
+                
+                const displayName = `${qtyWithIssue} X ${product.name}`;
+                
+                const productDiv = document.createElement('div');
+                productDiv.className = 'formulario-product-item';
+                productDiv.innerHTML = `
+                    <h3>${displayName}</h3>
+                    <div class="formulario-product-details">
+                        <p>SKU: ${product.sku} | Cantidad total: ${product.qty_ordered} | Total: $${product.row_total}</p>
+                    </div>
+                    <div class="formulario-option-group">
+                        <label class="formulario-label">¿Cuál es el problema?</label>
+                        <select class="formulario-select" name="issue_${productId}" required>
+                            ${issueOptions.map(o => `<option value="${o.value}">${o.text}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="formulario-option-group">
+                        <label class="formulario-label">¿Qué prefieres?</label>
+                        <select class="formulario-select" name="preference_${productId}" required>
+                            <option value="">Elegir una opción</option>
+                            <option value="refund">Quiero un reembolso</option>
+                            <option value="replacement">Quiero el mismo producto</option>
+                        </select>
+                    </div>
+                `;
+                container.appendChild(productDiv);
+            });
+        }
+
+        function submitForm() {
+            // Validate step 4
+            const step4Selects = document.querySelectorAll('.formulario-form-step[data-step="4"] select[required]');
+            for (let select of step4Selects) {
+                if (!select.value) {
+                    select.focus();
+                    alert('Por favor completa todas las opciones requeridas.');
+                    return;
+                }
+            }
+
+            const timestamp = new Date().toISOString();
+            const email = document.getElementById('email').value.trim();
+            const orderNumber = document.getElementById('orderNumber').value.trim();
+            const fullName = document.getElementById('fullName').value.trim();
+            const phone = document.getElementById('phone') ? document.getElementById('phone').value.trim() : "";
+
+            const checkedProducts = document.querySelectorAll('.formulario-product-checkbox:checked');
+            const selectedProducts = [];
+            const productIssues = [];
+            const productPreferences = [];
+
+            checkedProducts.forEach(checkbox => {
+                const productId = checkbox.value;
+                const product = magentoOrderItemsMap[productId];
+                
+                // Get quantity with issue
+                let qtyWithIssue = 1;
+                if (product.qty_ordered > 1) {
+                    const qtySelect = document.getElementById(`qty_${productId}`);
+                    qtyWithIssue = qtySelect ? parseInt(qtySelect.value) : 1;
+                }
+                
+                const displayName = `${qtyWithIssue} X ${product.name}`;
+                selectedProducts.push(displayName);
+
+                const issueSelect = document.querySelector(`select[name="issue_${productId}"]`);
+                const prefSelect = document.querySelector(`select[name="preference_${productId}"]`);
+                if (issueSelect) productIssues.push(`${displayName}: ${issueSelect.value}`);
+                if (prefSelect) productPreferences.push(`${displayName}: ${prefSelect.value}`);
+            });
+
+            const formData = new URLSearchParams();
+            formData.append("timestamp", timestamp);
+            formData.append("email", email);
+            formData.append("orderNumber", orderNumber);
+            formData.append("fullName", fullName);
+            formData.append("phone", phone);
+            formData.append("selectedProducts", selectedProducts.join(", "));
+            formData.append("productIssues", productIssues.join(" | "));
+            formData.append("productPreferences", productPreferences.join(" | "));
+
+            fetch("https://script.google.com/macros/s/AKfycbxkXo9iflYGZk3wIccWL3CPFvjORJ8nNQstgVXf-7tNQAK3OrDqh0Pz_fPGshKX8MRsTw/exec", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: formData.toString()
+            })
+            .then(response => response.text())
+            .then(data => {
+                currentStep = 5;
+                showStep(currentStep);
+            })
+            .catch(error => {
+                alert("Hubo un error al enviar los datos: " + error.message);
+            });
+        }
+
+        // Initialize
+        updateStepIndicator();
+
+        // --- Magento 2 API integration constants ---
+        const magentoApiBase = 'https://mcstaging.centraloeste.com.ar';
+        const ADMIN_CREDENTIALS = {
+            "username": "javier",
+            "password": "central2025"
+        };
+
+        // AJUSTAR checkStep1 PARA GUARDAR orderId Y token ANTES DE AVANZAR
+        async function checkStep1() {
+            if (!validateStep(1)) return;
+            const email = document.getElementById('email').value.trim();
+            const orderId = document.getElementById('orderNumber').value.trim();
+            currentOrderId = orderId;
+            try {
+                // 1) Obtener bearer token
+                const tokenRes = await fetch(`${magentoApiBase}/rest/V1/integration/admin/token`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(ADMIN_CREDENTIALS)
+                });
+                const tokenText = await tokenRes.text();
+                let token;
+                try { token = JSON.parse(tokenText); }
+                catch { token = tokenText.replace(/^"|"$/g, ''); }
+                magentoToken = token;
+
+                // 2) Verificar el pedido y email
+                const searchUrl = `${magentoApiBase}/rest/default/V1/orders/?searchCriteria[filter_groups][0][filters][0][field]=increment_id&searchCriteria[filter_groups][0][filters][0][value]=${orderId}&searchCriteria[filter_groups][0][filters][0][condition_type]=eq`;
+                const orderRes = await fetch(searchUrl, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const orderData = await orderRes.json();
+
+                if (!orderData.items || orderData.items.length === 0) {
+                    alert('No se encontró el pedido con ese número.');
+                    return;
+                }
+                const orderItem = orderData.items[0];
+                const customerEmail = (orderItem.customer_email || '').toLowerCase();
+                if (customerEmail !== email.toLowerCase()) {
+                    alert('El correo electrónico no coincide con el pedido.');
+                    return;
+                }
+
+                nextStep();
+            } catch (err) {
+                alert('Ocurrió un error al verificar el pedido. Revisa el log para más detalles.');
+            }
+        }
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+
